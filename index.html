@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রক্ত ছোঁয়া বাংলাদেশ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary-red: #b71c1c; --gradient-red: linear-gradient(135deg, #d32f2f 0%, #8e0000 100%); --verified-green: #2e7d32; --bg-color: #f0f2f5; --text-dark: #000000; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-color); font-family: 'Poppins', 'Noto Sans Bengali', sans-serif; max-width: 480px; margin: 0 auto; min-height: 100vh; position: relative; overflow-x: hidden; background: #fff; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+
+        /* Splash Screen */
+        .splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.5s ease-out, visibility 0.5s; background: linear-gradient(to bottom, #006a4e 50%, #f42a41 50%); }
+        .loader-wrapper { position: relative; width: 100px; height: 100px; background: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 20px rgba(0,0,0,0.3); z-index: 2; }
+        .loader-ring { position: absolute; width: 110%; height: 110%; border-radius: 50%; border: 4px solid transparent; border-top-color: #00ff88; border-right-color: #006a4e; animation: spin 1.2s linear infinite; }
+        .blood-drop-main { font-size: 45px; color: #f42a41; filter: drop-shadow(0 4px 6px rgba(244, 42, 65, 0.4)); animation: heartbeat 1.5s infinite; }
+        .splash-text { margin-top: 30px; font-size: 24px; font-weight: 700; color: white; text-shadow: 0 2px 5px rgba(0,0,0,0.3); letter-spacing: 1px; z-index: 2; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes heartbeat { 0% { transform: scale(1); } 15% { transform: scale(1.15); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+
+        /* UI Components */
+        .overlay { position: fixed; display: none; width: 100%; height: 100%; top: 0; left: 0; background: rgba(0,0,0,0.5); z-index: 4000; backdrop-filter: blur(2px); }
+        .sidebar { height: 100%; width: 280px; position: fixed; z-index: 5000; top: 0; left: -300px; background-color: #fff; transition: 0.2s ease-in-out; display: flex; flex-direction: column; box-shadow: 5px 0 15px rgba(0,0,0,0.1); }
+        .sidebar-header { background: var(--gradient-red); padding: 30px 20px; color: white; display: flex; justify-content: space-between; align-items: center; }
+        .sidebar-menu { padding: 20px; flex-grow: 1; overflow-y: auto; }
+        .menu-label { font-size: 13px; font-weight: 700; color: #777; margin: 15px 0 5px; text-transform: uppercase; }
+        .menu-item { display: flex; align-items: center; padding: 12px 15px; text-decoration: none; color: var(--text-dark); border-radius: 8px; margin-bottom: 5px; transition: 0.2s; font-size: 16px; font-weight: 500; }
+        .menu-item:hover { background-color: #ffebee; color: var(--primary-red); }
+        .sidebar-footer { margin-top: auto; padding: 20px; text-align: center; background: #fdfdfd; border-top: 1px solid #f0f0f0; }
+        .dev-info-btn { display: inline-block; background: #2c3e50; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-size: 12px; font-weight: 600; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s; }
+
+        header { background: var(--gradient-red); padding: 20px 20px 45px 20px; color: white; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; box-shadow: 0 8px 20px rgba(139, 0, 0, 0.3); }
+        .notice-container { margin: -30px 15px 15px 15px; background: #fff; height: 50px; border-radius: 50px; display: flex; align-items: center; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); position: relative; z-index: 101; border: 2px solid white; }
+        .notice-badge { background: var(--primary-red); color: white; height: 100%; padding: 0 20px; display: flex; align-items: center; font-size: 20px; z-index: 5; border-radius: 50px 0 0 50px; }
+        .marquee-text { white-space: nowrap; font-size: 17px; font-weight: 700; color: #000; animation: scroll 15s linear infinite; padding-left: 100%; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        .filter-area { padding: 5px 15px 15px 15px; display: flex; gap: 10px; }
+        select { flex: 1; padding: 12px; border-radius: 10px; border: 2px solid #eee; outline: none; background: white; font-family: 'Poppins', sans-serif; font-size: 15px; font-weight: 500; }
+
+        .donor-container { padding: 0 15px 60px 15px; }
+        .donor-card { background: white; border-radius: 16px; padding: 18px 20px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.06); transition: 0.2s; position: relative; cursor: pointer; border-left: 5px solid transparent; }
+        .donor-card:hover { transform: translateY(-3px); border-left-color: var(--primary-red); }
+        
+        .blood-icon-sm { width: 60px; height: 60px; background: var(--gradient-red); border-radius: 0 50% 50% 50%; transform: rotate(45deg); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .blood-txt { transform: rotate(-45deg); font-size: 18px; }
+        .donor-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .donor-name-text { font-size: 18px; font-weight: 700; color: #000; margin: 0; line-height: 1.2; }
+        .verified-badge { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+        .donor-location { font-size: 14px; color: #555; display: block; }
+        .card-rating { font-size: 13px; margin-top: 5px; display: flex; align-items: center; gap: 4px; color: #FFC107; font-weight: 600; }
+        .btn-call-mini { width: 50px; height: 50px; background: #43A047; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none; box-shadow: 0 5px 12px rgba(67, 160, 71, 0.4); z-index: 2; font-size: 20px; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 6000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(3px); }
+        .profile-modal { background: #fff; width: 90%; max-width: 400px; border-radius: 25px; overflow: hidden; position: relative; transform: scale(0.8); transition: transform 0.3s; }
+        .modal-overlay.active .profile-modal { transform: scale(1); }
+        .modal-header { background: var(--gradient-red); padding: 30px 20px 50px; text-align: center; color: white; border-bottom-left-radius: 35px; border-bottom-right-radius: 35px; }
+        .close-modal { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.2); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        .profile-blood-lg { width: 80px; height: 80px; background: white; color: var(--primary-red); border-radius: 50%; margin: 0 auto 10px; font-size: 28px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); border: 4px solid #ffcdd2; }
+        .modal-body { padding: 25px; text-align: center; margin-top: -40px; }
+        .rating-box { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); margin-bottom: 15px; }
+        .star-input i { font-size: 28px; color: #ddd; cursor: pointer; margin: 0 3px; }
+        .star-input i.active { color: #FFC107; }
+        .comment-box { width: 100%; border: 2px solid #eee; padding: 12px; background: #fafafa; border-radius: 12px; font-family: 'Poppins', sans-serif; font-size: 14px; margin: 15px 0; outline: none; resize: none; height: 90px; }
+        .btn-submit { background: #333; color: white; border: none; padding: 10px 30px; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .footer-watermark { text-align: center; padding: 20px; font-size: 12px; color: #999; margin-top: auto; }
+    </style>
+</head>
+<body>
+
+    <div class="splash-screen" id="splashScreen">
+        <div class="loader-wrapper">
+            <div class="loader-ring"></div>
+            <i class="fas fa-tint blood-drop-main"></i>
+        </div>
+        <div class="splash-text">রক্ত ছোঁয়া বাংলাদেশ</div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+    <div class="sidebar" id="mySidebar">
+        <div class="sidebar-header">
+            <h3>মেনু</h3> <i class="fas fa-times" onclick="closeSidebar()" style="cursor:pointer; font-size:24px;"></i>
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" id="link-owner" target="_blank" class="menu-item"><i class="fab fa-whatsapp" style="width:25px; color:#25D366;"></i> Owner এর সাথে যোগাযোগ</a>
+            <a href="#" id="link-fb" target="_blank" class="menu-item"><i class="fab fa-facebook" style="width:25px; color:#1877F2;"></i> ফেসবুক গ্রুপ</a>
+            <div class="menu-label">মডারেটর প্যানেল</div>
+            <div id="mod-list-container"></div>
+        </div>
+        <div class="sidebar-footer">
+            <a href="https://bellal-hasan-details.vercel.app/" target="_blank" class="dev-info-btn">
+                <i class="fas fa-code"></i> Developer Info
+            </a>
+            <div style="font-size:11px; color:#ccc; margin-top:8px;">Version 5.0 (Firebase)</div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="profile-modal">
+            <div class="modal-header">
+                <div class="close-modal" onclick="closeProfile()"><i class="fas fa-times"></i></div>
+                <div class="profile-blood-lg" id="mGroup">A+</div>
+                <div style="display:flex; align-items:center; justify-content:center; gap:6px;">
+                    <h2 id="mName" style="margin:0; font-size:22px;">...</h2>
+                    <span id="mVerify"></span>
+                </div>
+                <span id="mDivision" style="font-size:14px; opacity:0.9;">বিভাগ</span>
+            </div>
+            <div class="modal-body">
+                <div class="rating-box">
+                    <p style="font-size:14px; color:#555; margin-bottom:5px;">রেটিং ও মন্তব্য দিন (গোপন)</p>
+                    <div style="margin-bottom:10px; font-weight:bold; color:#FFC107; font-size:20px;">
+                        বর্তমান রেটিং: <span id="mCurrentRating">0.0</span> ★
+                    </div>
+                    <div class="star-input" id="starInput">
+                        <i class="fas fa-star" onclick="rate(1)"></i>
+                        <i class="fas fa-star" onclick="rate(2)"></i>
+                        <i class="fas fa-star" onclick="rate(3)"></i>
+                        <i class="fas fa-star" onclick="rate(4)"></i>
+                        <i class="fas fa-star" onclick="rate(5)"></i>
+                    </div>
+                    <textarea class="comment-box" id="userComment" placeholder="ডোনার সম্পর্কে মতামত লিখুন..."></textarea>
+                    <button class="btn-submit" onclick="submitReview()">জমা দিন</button>
+                </div>
+                <a href="#" id="mCallBtn" class="btn-call-mini" style="width:100%; border-radius:12px; display:flex; gap:10px; font-weight:600; text-decoration:none; height: 50px; font-size: 16px;">
+                    <i class="fas fa-phone-alt"></i> কল করুন
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <header>
+        <i class="fas fa-bars" style="font-size:26px; cursor:pointer;" onclick="openSidebar()"></i>
+        <div style="font-size:20px; font-weight:700;"><i class="fas fa-tint"></i> রক্ত ছোঁয়া বাংলাদেশ </div>
+        <div style="width:25px;"></div>
+    </header>
+
+    <div class="notice-container">
+        <div class="notice-badge"><i class="fas fa-bullhorn"></i></div>
+        <div class="marquee-text" id="noticeText">লোড হচ্ছে...</div>
+    </div>
+
+    <div class="filter-area">
+        <select id="bgFilter" onchange="filterDonors()">
+            <option value="all">🩸 রক্তের গ্রুপ</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+        <select id="divFilter" onchange="filterDonors()">
+            <option value="all">📍 বিভাগ</option>
+            <option value="ঢাকা">ঢাকা</option><option value="চট্টগ্রাম">চট্টগ্রাম</option>
+            <option value="রাজশাহী">রাজশাহী</option><option value="খুলনা">খুলনা</option>
+            <option value="সিলেট">সিলেট</option><option value="বরিশাল">বরিশাল</option>
+            <option value="রংপুর">রংপুর</option><option value="ময়মনসিংহ">ময়মনসিংহ</option>
+        </select>
+    </div>
+
+    <div class="donor-container" id="donorListContainer">
+        <div style="text-align:center; margin-top:50px; color:#999;">ডাটা লোড হচ্ছে...</div>
+    </div>
+    <div class="footer-watermark">© 2026 Rakta Choya Bangladesh</div>
+
+    <!-- FIREBASE MODULE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, onValue, update, push } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDatIxrIufH2yuFdFHyjx5yBHOiZ_67mx8",
+            authDomain: "tc-project-553c0.firebaseapp.com",
+            databaseURL: "https://tc-project-553c0-default-rtdb.firebaseio.com",
+            projectId: "tc-project-553c0",
+            storageBucket: "tc-project-553c0.firebasestorage.app",
+            messagingSenderId: "585366249046",
+            appId: "1:585366249046:web:49c80665197bef7d9ca5f7",
+            measurementId: "G-J8KCVJJVDT"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // Global Variables
+        let donors = [];
+        let currentDonorId = null;
+        let selectedStars = 0;
+        const verifiedSVG = `<svg class="verified-badge" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z" fill="#2e7d32"/></svg>`;
+
+        // UI Functions
+        window.openSidebar = () => { document.getElementById("mySidebar").style.left = "0"; document.getElementById("overlay").style.display = "block"; };
+        window.closeSidebar = () => { document.getElementById("mySidebar").style.left = "-300px"; document.getElementById("overlay").style.display = "none"; };
+        window.closeProfile = () => { document.querySelector('.profile-modal').parentElement.style.display = 'none'; };
+        
+        window.rate = (n) => { 
+            selectedStars = n;
+            document.querySelectorAll('.star-input i').forEach((s,i) => i<n ? s.classList.add('active') : s.classList.remove('active')); 
+        };
+
+        // --- Fetch Data from Firebase ---
+        const donorsRef = ref(db, 'donors');
+        const settingsRef = ref(db, 'settings');
+
+        onValue(donorsRef, (snapshot) => {
+            const data = snapshot.val();
+            donors = [];
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    donors.push({ id: key, ...data[key] });
+                });
+            }
+            window.renderDonors(donors);
+            
+            // Remove splash
+            setTimeout(() => {
+                document.getElementById('splashScreen').style.opacity = '0';
+                document.getElementById('splashScreen').style.visibility = 'hidden';
+            }, 1500);
+        });
+
+        onValue(settingsRef, (snapshot) => {
+            const settings = snapshot.val();
+            if (settings) {
+                if(settings.notice) document.getElementById('noticeText').innerText = settings.notice;
+                if(settings.ownerLink) document.getElementById('link-owner').href = settings.ownerLink;
+                if(settings.fbLink) document.getElementById('link-fb').href = settings.fbLink;
+                
+                // Mods
+                const modContainer = document.getElementById('mod-list-container');
+                modContainer.innerHTML = '';
+                if(settings.moderators) {
+                    Object.values(settings.moderators).forEach(mod => {
+                        modContainer.innerHTML += `
+                        <a href="${mod.link}" target="_blank" class="menu-item">
+                            <i class="fas fa-user-shield" style="width:25px; color:#2c3e50;"></i> ${mod.name}
+                        </a>`;
+                    });
+                }
+            }
+        });
+
+        window.renderDonors = (data) => {
+            const container = document.getElementById('donorListContainer');
+            container.innerHTML = '';
+            if(data.length === 0) { container.innerHTML = '<div style="text-align:center; margin-top:50px;">কোনো ডোনার পাওয়া যায়নি</div>'; return; }
+
+            data.forEach(d => {
+                const card = document.createElement('div');
+                card.className = 'donor-card';
+                card.onclick = (e) => { if(!e.target.closest('.btn-call-mini')) openProfile(d); };
+                const vIcon = d.verified ? verifiedSVG : '';
+                const rating = d.rating ? parseFloat(d.rating).toFixed(1) : "0.0";
+
+                card.innerHTML = `
+                    <div style="display:flex; align-items:center;">
+                        <div class="blood-icon-sm"><span class="blood-txt">${d.group}</span></div>
+                        <div class="donor-info">
+                            <div class="donor-name-row">
+                                <h4 class="donor-name-text">${d.name}</h4>
+                                ${vIcon}
+                            </div>
+                            <span class="donor-location"><i class="fas fa-map-marker-alt" style="color:#b71c1c; margin-right:5px;"></i> ${d.division}</span>
+                            <div class="card-rating">
+                                <i class="fas fa-star"></i> <span>${rating}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="tel:${d.phone}" class="btn-call-mini"><i class="fas fa-phone-alt"></i></a>`;
+                container.appendChild(card);
+            });
+        };
+
+        window.filterDonors = () => {
+            const bg = document.getElementById('bgFilter').value;
+            const div = document.getElementById('divFilter').value;
+            const filtered = donors.filter(d => (bg==='all'||d.group===bg) && (div==='all'||d.division===div));
+            window.renderDonors(filtered);
+        };
+
+        function openProfile(d) {
+            currentDonorId = d.id;
+            document.getElementById('mGroup').innerText = d.group;
+            document.getElementById('mName').innerText = d.name;
+            document.getElementById('mVerify').innerHTML = d.verified ? verifiedSVG : '';
+            document.getElementById('mDivision').innerText = d.division;
+            document.getElementById('mCallBtn').href = `tel:${d.phone}`;
+            document.getElementById('mCurrentRating').innerText = d.rating ? parseFloat(d.rating).toFixed(1) : "0.0";
+            
+            document.getElementById('userComment').value = '';
+            window.rate(0);
+            
+            document.getElementById('profileModal').style.display = 'flex';
+        }
+
+        // Submit Review (One Time Check)
+        window.submitReview = () => {
+            // Local check for device
+            const ratedList = JSON.parse(localStorage.getItem('ratedDonors')) || [];
+            if (ratedList.includes(currentDonorId)) {
+                alert('দুঃখিত! আপনি ইতিমধ্যে এই ডোনারকে একবার রেটিং দিয়েছেন।');
+                return;
+            }
+
+            const comment = document.getElementById('userComment').value;
+            if(comment && selectedStars > 0) {
+                // Fetch current reviews first to calculate new rating
+                const donor = donors.find(d => d.id === currentDonorId);
+                let reviews = donor.reviews ? Object.values(donor.reviews) : [];
+                
+                // Add new review locally for calculation
+                reviews.push({ stars: selectedStars });
+                
+                // Calculate new average
+                let total = 0;
+                reviews.forEach(r => total += r.stars);
+                let newRating = total / reviews.length;
+
+                // Update Firebase
+                const updates = {};
+                updates[`donors/${currentDonorId}/rating`] = newRating;
+                
+                // Push review to sub-collection
+                push(ref(db, `donors/${currentDonorId}/reviews`), {
+                    msg: comment,
+                    stars: selectedStars,
+                    date: new Date().toLocaleDateString()
+                }).then(() => {
+                    update(ref(db), updates);
+                    // Mark as rated locally
+                    ratedList.push(currentDonorId);
+                    localStorage.setItem('ratedDonors', JSON.stringify(ratedList));
+                    alert('ধন্যবাদ! আপনার মন্তব্য জমা হয়েছে।');
+                    window.closeProfile();
+                });
+
+            } else alert('অনুগ্রহ করে রেটিং এবং মন্তব্য লিখুন।');
+        };
+
+    </script>
+</body>
+</html>
